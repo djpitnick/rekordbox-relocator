@@ -7,12 +7,17 @@ Relocate rekordbox tracks with graphical interface
 import os
 import sys
 
+os.environ['PATH'] = '/opt/homebrew/bin:/usr/local/bin:' + os.environ.get('PATH', '')
+
 try:
     from gooey import Gooey, GooeyParser
 except ImportError:
     print("❌ Gooey not installed!")
     print("Install with: pip3 install gooey")
     sys.exit(1)
+
+import tkinter as tk
+from tkinter import messagebox, scrolledtext
 
 # Import from lib
 from lib.core import scan_folder, match_tracks
@@ -23,6 +28,217 @@ from lib.database import (
     update_tracks,
     verify_prerequisites
 )
+
+def confirm_partial_matches_detailed(partial_matches):
+    """Show detailed window with individual checkboxes for each partial match"""
+    
+    root = tk.Tk()
+    root.title(f"Review {len(partial_matches)} Partial Matches")
+    root.geometry("1000x700")
+    
+    # Title label
+    title_label = tk.Label(
+        root, 
+        text=f"⚠️  Found {len(partial_matches)} Partial Matches",
+        font=('Arial', 16, 'bold'),
+        pady=15
+    )
+    title_label.pack()
+    
+    # Instructions
+    instructions = tk.Label(
+        root,
+        text="These tracks have slight metadata differences.\nSelect which matches to include in the update.",
+        font=('Arial', 11),
+        fg='#666'
+    )
+    instructions.pack()
+    
+    # Main frame with scrollbar
+    main_frame = tk.Frame(root)
+    main_frame.pack(padx=20, pady=15, fill=tk.BOTH, expand=True)
+    
+    # Canvas and scrollbar
+    canvas = tk.Canvas(main_frame, bg='#f9f9f9')
+    scrollbar = tk.Scrollbar(main_frame, orient="vertical", command=canvas.yview)
+    scrollable_frame = tk.Frame(canvas, bg='#f9f9f9')
+    
+    scrollable_frame.bind(
+        "<Configure>",
+        lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+    )
+    
+    canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+    canvas.configure(yscrollcommand=scrollbar.set)
+    
+    # Store checkbox variables
+    checkbox_vars = []
+    
+    # Add checkboxes for each match
+    for i, match in enumerate(partial_matches):
+        # Frame for each match
+        match_frame = tk.Frame(scrollable_frame, bg='#ffffff', relief=tk.RAISED, borderwidth=1)
+        match_frame.pack(fill=tk.X, padx=10, pady=5)
+        
+        # Checkbox variable
+        var = tk.BooleanVar(value=True)  # Default: selected
+        checkbox_vars.append(var)
+        
+        # Checkbox
+        cb = tk.Checkbutton(
+            match_frame,
+            variable=var,
+            bg='#ffffff',
+            font=('Arial', 11)
+        )
+        cb.pack(side=tk.LEFT, padx=10, pady=10)
+        
+        # Text frame
+        text_frame = tk.Frame(match_frame, bg='#ffffff')
+        text_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=10)
+        
+        # Number
+        number_label = tk.Label(
+            text_frame,
+            text=f"{i+1}.",
+            font=('Monaco', 11, 'bold'),
+            fg='#888',
+            bg='#ffffff'
+        )
+        number_label.pack(anchor='w')
+        
+        # Database info
+        db_label = tk.Label(
+            text_frame,
+            text=f"Database: {match['db_artist']} - {match['db_title']}",
+            font=('Monaco', 10),
+            fg='#0066cc',
+            bg='#ffffff'
+        )
+        db_label.pack(anchor='w', padx=20)
+        
+        # New file info
+        file_label = tk.Label(
+            text_frame,
+            text=f"New File: {match['file_info']['artist']} - {match['file_info']['title']}",
+            font=('Monaco', 10),
+            fg='#008800',
+            bg='#ffffff'
+        )
+        file_label.pack(anchor='w', padx=20)
+    
+    canvas.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
+    
+    # Result variable
+    result = [None]
+    
+    def select_all():
+        for var in checkbox_vars:
+            var.set(True)
+    
+    def deselect_all():
+        for var in checkbox_vars:
+            var.set(False)
+    
+    def on_confirm():
+        # Get selected matches
+        selected = []
+        for i, var in enumerate(checkbox_vars):
+            if var.get():
+                selected.append(partial_matches[i])
+        result[0] = selected
+        root.destroy()
+    
+    def on_cancel():
+        result[0] = []
+        root.destroy()
+    
+    # Button frame
+    button_frame = tk.Frame(root, bg='#f0f0f0')
+    button_frame.pack(fill=tk.X, pady=15)
+    
+    # Selection buttons
+    select_all_btn = tk.Button(
+        button_frame,
+        text="Select All",
+        command=select_all,
+        font=('Arial', 10),
+        width=12
+    )
+    select_all_btn.pack(side=tk.LEFT, padx=10)
+    
+    deselect_all_btn = tk.Button(
+        button_frame,
+        text="Deselect All",
+        command=deselect_all,
+        font=('Arial', 10),
+        width=12
+    )
+    deselect_all_btn.pack(side=tk.LEFT, padx=10)
+    
+    # Spacer
+    tk.Frame(button_frame, bg='#f0f0f0').pack(side=tk.LEFT, expand=True)
+    
+    # Main action buttons
+    confirm_btn = tk.Button(
+        button_frame,
+        text="✅ Confirm Selected",
+        command=on_confirm,
+        bg='#90EE90',
+        font=('Arial', 12, 'bold'),
+        width=18,
+        height=2,
+        cursor='hand2'
+    )
+    confirm_btn.pack(side=tk.LEFT, padx=10)
+    
+    cancel_btn = tk.Button(
+        button_frame,
+        text="❌ Cancel",
+        command=on_cancel,
+        bg='#FFB6C1',
+        font=('Arial', 12, 'bold'),
+        width=18,
+        height=2,
+        cursor='hand2'
+    )
+    cancel_btn.pack(side=tk.LEFT, padx=10)
+    
+    # Center window
+    root.update_idletasks()
+    width = root.winfo_width()
+    height = root.winfo_height()
+    x = (root.winfo_screenwidth() // 2) - (width // 2)
+    y = (root.winfo_screenheight() // 2) - (height // 2)
+    root.geometry(f'{width}x{height}+{x}+{y}')
+    
+    root.mainloop()
+    
+    # Return selected matches (could be empty list if cancelled)
+    return result[0] if result[0] is not None else []
+
+def confirm_database_update(num_tracks):
+    """Show confirmation dialog before updating database"""
+    
+    root = tk.Tk()
+    root.withdraw()  # Hide main window
+    
+    message = f"Ready to update {num_tracks} tracks in the rekordbox database.\n\n"
+    message += "This will:\n"
+    message += "• Update file paths to the new location\n"
+    message += "• Preserve all hot cues, loops, and playlists\n\n"
+    message += "⚠️  Make sure you have a backup of your rekordbox library!\n\n"
+    message += "Proceed with update?"
+    
+    result = messagebox.askyesno(
+        "⚠️  Confirm Database Update",
+        message,
+        icon='warning'
+    )
+    
+    root.destroy()
+    return result
 
 @Gooey(
     program_name="Rekordbox Relocator",
@@ -88,7 +304,7 @@ def main():
     parser.add_argument(
         '--auto-confirm-partials',
         metavar='Auto-confirm partial matches',
-        help='Automatically confirm all partial matches without asking',
+        help='Automatically confirm all partial matches without showing dialog',
         action='store_true',
         default=False,
         widget='BlockCheckbox'
@@ -202,31 +418,25 @@ def main():
     confirmed_partials = []
     if partial_matches:
         print(f"⚠️  PARTIAL MATCHES:")
-        
+        print(f"  Found {len(partial_matches)} partial matches.")
+        print()
+    
         if args.auto_confirm_partials:
             print(f"  Auto-confirming all {len(partial_matches)} partial matches...")
             confirmed_partials = partial_matches
         else:
-            print(f"  Found {len(partial_matches)} partial matches.")
+            print(f"  Opening dialog to review matches...")
             print()
-            print("  Preview of partial matches:")
-            for match in partial_matches[:3]:
-                print(f"    DB:  {match['db_artist']} - {match['db_title']}")
-                print(f"    New: {match['file_info']['artist']} - {match['file_info']['title']}")
-                print()
             
-            if len(partial_matches) > 3:
-                print(f"  ... and {len(partial_matches) - 3} more")
+            # Show detailed confirmation dialog with checkboxes
+            selected_matches = confirm_partial_matches_detailed(partial_matches)
             
-            print()
-            response = input(f"  Confirm all {len(partial_matches)} partial matches? (yes/no): ").strip().lower()
-            
-            if response == 'yes':
-                confirmed_partials = partial_matches
-                print(f"  ✅ Confirmed all partial matches")
+            if selected_matches:
+                confirmed_partials = selected_matches
+                print(f"  ✅ Confirmed {len(selected_matches)} of {len(partial_matches)} partial matches")
             else:
-                print(f"  ⚠️  Skipped all partial matches")
-        
+                print(f"  ⚠️  No partial matches selected")
+    
         print()
     
     # Combine matches
@@ -240,9 +450,9 @@ def main():
     print(f"📝 Ready to update {len(all_matches)} tracks")
     print()
     
-    response = input(f"⚠️  Proceed with update? (yes/no): ").strip().lower()
-    if response != 'yes':
-        print("❌ Cancelled")
+    # Show confirmation dialog
+    if not confirm_database_update(len(all_matches)):
+        print("❌ Update cancelled by user")
         sys.exit(0)
     
     print()
