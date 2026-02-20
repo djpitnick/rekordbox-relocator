@@ -1,0 +1,13 @@
+# Rekordbox Relocator - Python Dependencies
+# Install with: pip3 install -r requirements.txt
+
+# GUI framework
+gooey>=1.0.8
+
+# Audio metadata reading (MP3, AIFF, WAV, FLAC, M4A, OGG)
+mutagen>=1.47.0
+
+# Note: frida-tools is NOT required here.
+# It is installed automatically by extract_key.sh only if needed
+# (i.e. if the universal key doesn't work on your system).
+# See docs/KEY-EXTRACTION.md for details.
