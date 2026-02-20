@@ -26,6 +26,10 @@ Perfect for DJs who need to:
 
 **Without losing years of preparation work (cues, loops, playlists).**
 
+## 📖 How to use it
+
+I wrote a [detailed guide on Medium](https://medium.com/@djpitnick/how-i-built-a-tool-to-relocate-my-rekordbox-library-without-losing-my-cues-90c81546533d) covering the story behind this tool and a step-by-step walkthrough on how to use it.
+
 ---
 
 ## 📥 Download
