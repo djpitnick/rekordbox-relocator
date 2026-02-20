@@ -16,6 +16,36 @@
 
 ---
 
+## ⚠️ About Frida & Transparency
+
+This project uses **[Frida](https://frida.re)** — an open-source dynamic instrumentation toolkit — as part of the optional key extraction process (`extract_key.sh`).
+
+**Why is Frida needed?**
+
+rekordbox 7 encrypts its database using SQLCipher. To read and update your own database, this tool needs the encryption key. Most users can use a universal key (tested via `./test_key.sh`). If that doesn't work, Frida is used to intercept the key from memory while rekordbox is running — it reads the key that's already being used by the app and saves it locally.
+
+**What exactly does it do?**
+- Attaches to the running rekordbox process
+- Intercepts the `sqlite3_key()` call (standard SQLCipher function)
+- Reads the encryption key from memory
+- Saves it to `~/.rekordbox_key` on your machine
+
+**What it does NOT do:**
+- Send any data to external servers
+- Modify rekordbox or any of your files
+- Run automatically or in the background
+- Affect anything other than capturing the key
+
+**Is it safe?**
+
+Yes — Frida is widely used in security research, app development, and reverse engineering. The key it captures is **your own encryption key for your own database**. You can verify the full source of `extract_key.sh` and the Frida script it generates before running anything.
+
+This step also requires you to **temporarily disable System Integrity Protection (SIP)** on macOS. Full instructions and explanation are in [docs/KEY-EXTRACTION.md](docs/KEY-EXTRACTION.md). Re-enabling SIP immediately after is strongly recommended.
+
+> **Most users won't need Frida at all.** Run `./test_key.sh` first — if the universal key works for you, the entire Frida/SIP process is skipped.
+
+---
+
 ## 🎬 Use Case
 
 Perfect for DJs who need to:
@@ -175,7 +205,7 @@ Options:
 rekordbox 7 uses SQLCipher to encrypt its database. This tool:
 
 1. **Tests** if the universal key works
-2. **Extracts** your personal key if needed (requires temporary SIP disable)
+2. **Extracts** your personal key if needed (requires temporary SIP disable + Frida)
 3. **Decrypts** database → Updates paths → **Re-encrypts**
 
 Your database is **never left unencrypted**. Multiple automatic backups are created.
