@@ -16,8 +16,14 @@ except ImportError:
     print("Install with: pip3 install gooey")
     sys.exit(1)
 
-import tkinter as tk
-from tkinter import messagebox, scrolledtext
+try:
+    import tkinter as tk
+    from tkinter import messagebox
+except ModuleNotFoundError:
+    print("❌ tkinter is missing from this Python installation.")
+    print("Run setup once:")
+    print("  ./setup.sh")
+    sys.exit(1)
 
 # Import from lib
 from lib.core import scan_folder, match_tracks

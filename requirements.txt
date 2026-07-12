@@ -3,9 +3,13 @@
 
 # GUI framework
 gooey>=1.0.8
+six>=1.16.0
 
 # Audio metadata reading (MP3, AIFF, WAV, FLAC, M4A, OGG)
 mutagen>=1.47.0
+
+# Tests
+pytest>=8.0
 
 # Note: frida-tools is NOT required here.
 # It is installed automatically by extract_key.sh only if needed
