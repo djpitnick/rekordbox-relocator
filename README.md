@@ -79,8 +79,8 @@ Download the latest `.app` from [Releases](https://github.com/djpitnick/rekordbo
 git clone https://github.com/djpitnick/rekordbox-relocator.git
 cd rekordbox-relocator
 
-# Install dependencies
-pip3 install -r requirements.txt
+# One-time setup (installs dependencies + tkinter if needed)
+./setup.sh
 
 # Run GUI
 python3 relocator_gui.py
@@ -88,6 +88,14 @@ python3 relocator_gui.py
 # Or CLI
 python3 relocator.py --help
 ```
+
+#### Why `./setup.sh`?
+
+The GUI uses **tkinter**, Python's built-in window toolkit. Unlike normal dependencies, tkinter **cannot be installed with pip** — it must be compiled into your Python when Python itself is built.
+
+Many macOS Python installs (especially **pyenv** and **Homebrew**) are built without tkinter. That causes `ModuleNotFoundError: No module named '_tkinter'` even when everything else is installed correctly.
+
+`./setup.sh` fixes this for **your current `python3`** so the GUI and CLI run on the **same Python version**. It detects the underlying Python even inside a virtual environment (e.g. a `venv` built from pyenv), installs project dependencies, and rebuilds or patches that Python to include tkinter if needed. You only need to run it once.
 
 ---
 
@@ -231,6 +239,15 @@ Your database is **never left unencrypted**. Multiple automatic backups are crea
 
 **Solution**: Check file metadata with a tool like [MusicBrainz Picard](https://picard.musicbrainz.org/).
 
+### "No module named '_tkinter'"
+
+The GUI needs tkinter, which is not a pip package — it must be built into your Python. See [Why `./setup.sh`?](#why-setupsh) above.
+
+**Solution**: run setup once:
+```bash
+./setup.sh
+```
+
 ### macOS Security Warning
 
 When opening the `.app` for the first time:
@@ -258,8 +275,8 @@ Contributions welcome! Please:
 git clone https://github.com/djpitnick/rekordbox-relocator.git
 cd rekordbox-relocator
 
-# Install dev dependencies
-pip3 install -r requirements.txt
+# One-time setup
+./setup.sh
 
 # Run tests (if you add them)
 pytest

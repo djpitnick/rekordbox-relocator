@@ -46,8 +46,8 @@ Descarga el `.app` más reciente desde [Releases](https://github.com/djpitnick/r
 git clone https://github.com/djpitnick/rekordbox-relocator.git
 cd rekordbox-relocator
 
-# Instalar dependencias
-pip3 install -r requirements.txt
+# Configuración inicial (instala dependencias y tkinter si hace falta)
+./setup.sh
 
 # Ejecutar GUI
 python3 relocator_gui.py
@@ -55,6 +55,14 @@ python3 relocator_gui.py
 # O CLI
 python3 relocator.py --help
 ```
+
+#### ¿Por qué `./setup.sh`?
+
+La GUI usa **tkinter**, el toolkit gráfico incluido en Python. A diferencia de las dependencias normales, tkinter **no se instala con pip** — debe compilarse dentro de Python cuando se instala Python.
+
+Muchas instalaciones de Python en macOS (especialmente **pyenv** y **Homebrew**) se compilan sin tkinter. Eso provoca `ModuleNotFoundError: No module named '_tkinter'` aunque todo lo demás esté instalado.
+
+`./setup.sh` corrige esto para **tu `python3` actual**, para que la GUI y la CLI usen **la misma versión de Python**. Detecta el Python subyacente incluso dentro de un entorno virtual (por ejemplo, un `venv` creado con pyenv), instala las dependencias del proyecto y reconstruye o corrige ese Python para incluir tkinter si hace falta. Solo hay que ejecutarlo una vez.
 
 ---
 
