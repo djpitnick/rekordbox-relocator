@@ -50,10 +50,10 @@ cd rekordbox-relocator
 pip3 install -r requirements.txt
 
 # Ejecutar GUI
-python3 rekordbox_relocator_gui.py
+python3 relocator_gui.py
 
 # O CLI
-python3 rekordbox_relocator.py --help
+python3 relocator.py --help
 ```
 
 ---
@@ -90,14 +90,14 @@ Sigue las instrucciones para deshabilitar temporalmente SIP y extraer tu clave. 
 
 **GUI (Recomendado):**
 ```bash
-python3 rekordbox_relocator_gui.py
+python3 relocator_gui.py
 ```
 
 O doble-click en `Rekordbox Relocator.app`
 
 **CLI:**
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/ruta/a/ubicacion/actual" \
   --new-folder "/ruta/a/ubicacion/nueva"
 ```
@@ -133,21 +133,21 @@ python3 rekordbox_relocator.py \
 
 ### Ejemplo 1: iTunes → Nueva biblioteca
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/Users/tu/Music/Music/Media.localized/Music" \
   --new-folder "/Users/tu/Music/Pro"
 ```
 
 ### Ejemplo 2: Reorganizar Biblioteca
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/Volumes/DiscoViejo/Musica DJ" \
   --new-folder "/Volumes/DiscoNuevo/Musica"
 ```
 
 ### Ejemplo 3: Dry Run (Solo Vista Previa)
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/ruta/vieja" \
   --new-folder "/ruta/nueva" \
   --dry-run
@@ -159,7 +159,7 @@ python3 rekordbox_relocator.py \
 
 ### Opciones CLI
 ```bash
-python3 rekordbox_relocator.py --help
+python3 relocator.py --help
 
 Opciones:
   --current-folder PATH   Ruta de carpeta actual en rekordbox (requerido)

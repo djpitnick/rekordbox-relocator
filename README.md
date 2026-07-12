@@ -83,10 +83,10 @@ cd rekordbox-relocator
 pip3 install -r requirements.txt
 
 # Run GUI
-python3 rekordbox_relocator_gui.py
+python3 relocator_gui.py
 
 # Or CLI
-python3 rekordbox_relocator.py --help
+python3 relocator.py --help
 ```
 
 ---
@@ -123,14 +123,14 @@ Follow the instructions to temporarily disable SIP and extract your key. [Detail
 
 **GUI (Recommended):**
 ```bash
-python3 rekordbox_relocator_gui.py
+python3 relocator_gui.py
 ```
 
 Or double-click `Rekordbox Relocator.app`
 
 **CLI:**
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/path/to/old/location" \
   --new-folder "/path/to/new/location"
 ```
@@ -166,21 +166,21 @@ python3 rekordbox_relocator.py \
 
 ### Example 1: iTunes → New Library
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/Users/you/Music/Music/Media.localized/Music" \
   --new-folder "/Users/you/Music/Pro"
 ```
 
 ### Example 2: Reorganize Library
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/Volumes/OldDrive/DJ Music" \
   --new-folder "/Volumes/NewDrive/Music"
 ```
 
 ### Example 3: Dry Run (Preview Only)
 ```bash
-python3 rekordbox_relocator.py \
+python3 relocator.py \
   --current-folder "/old/path" \
   --new-folder "/new/path" \
   --dry-run
@@ -192,7 +192,7 @@ python3 rekordbox_relocator.py \
 
 ### CLI Options
 ```bash
-python3 rekordbox_relocator.py --help
+python3 relocator.py --help
 
 Options:
   --current-folder PATH   Current folder path in rekordbox (required)

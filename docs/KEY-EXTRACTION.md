@@ -206,7 +206,7 @@ Found 617 tracks in your rekordbox library
 Your encryption key is saved in `~/.rekordbox_key`
 
 **From now on**:
-- `rekordbox_relocator.py` will automatically use your key
+- `relocator.py` will automatically use your key
 - No need to extract again (unless you reinstall rekordbox)
 - SIP can stay enabled
 
