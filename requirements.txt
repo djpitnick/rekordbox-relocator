@@ -3,6 +3,7 @@
 
 # GUI framework
 gooey>=1.0.8
+six>=1.16.0
 
 # Audio metadata reading (MP3, AIFF, WAV, FLAC, M4A, OGG)
 mutagen>=1.47.0
